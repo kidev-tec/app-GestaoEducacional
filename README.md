@@ -6,6 +6,8 @@ Escopo deste repositório: Wrapper Electron/TypeScript do frontend web.
 
 ## Quickstart (Node.js 22)
 
+Interface de fundação: `npm run setup`, `npm run doctor`, `npm run verify` (Python 3 necessário para validação documental). O verify local do Desktop valida main/typecheck/testes; build integrado requer o checkout irmão do site.
+
 Comandos identificados nos manifests: `npm ci`; `npm test`; `npm --prefix apps/desktop run typecheck`; `npm --prefix apps/desktop run build:main`; para build completo, checkout compatível do site em diretório irmão `site`, instalar suas dependências e executar `npm --prefix apps/desktop run build`. O CI atual usa site/main; pinagem de versão é pendente.
 
 Use dados sintéticos e ambiente autorizado. Consulte a configuração real, o workflow `.github/workflows/gates.yml` e os resultados do CI do commit antes de declarar PASS. Não existe comprovação de onboarding limpo neste documento.
