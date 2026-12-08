@@ -18,7 +18,7 @@
     "quality-gate"
   ],
   "nightly": ["mutation-score", "full-audit"],
-  "release": ["release-manifest", "release-verify", "release-gate"],
+  "release": ["release-manifest", "release-verify"],
   "notImplemented": {
     "design-tokens-storybook-visual-a11y": "Critérios de ativação em SPEC D-17 (DES-DEC-01, Storybook, baseline visual, axe/WCAG 2.2 AA) — QG5",
     "e2e-integrated": "Critérios de ativação em SPEC D-17 (infra Playwright, cenários P0, runs estáveis) — QG6",

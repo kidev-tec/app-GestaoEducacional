@@ -4,20 +4,24 @@
  *   node scripts/release-manifest.mjs
  */
 import { createHash } from "node:crypto";
-import { readdirSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+/**
+ * D-8/Req 10 — inputs do release registrados no manifest (Three Contracts:
+ * "Do not consume mutable main for a release"). siteSha obrigatório.
+ */
+const pin = JSON.parse(readFileSync(new URL("../config/site-pin.json", import.meta.url), "utf8"));
+const siteSha = process.env.RELEASE_SITE_SHA || pin.sha;
+const siteRef = process.env.RELEASE_SITE_REF || pin.ref;
+if (!/^[0-9a-f]{40}$/.test(siteSha)) {
+  console.error(`ERRO: siteSha inválido (não 40-hex): ${siteSha}`);
+  process.exit(1);
+}
 
 const RELEASE_DIR = new URL("../apps/desktop/release/", import.meta.url).pathname;
 const ARTIFACT_EXTS = [".AppImage", ".deb", ".exe", ".dmg", ".snap", ".rpm"];
 const EXCLUDE = ["release-manifest.json", "builder-debug.yml", "builder-effective-config.yaml"];
-
-function _sha256(file) {
-  return createHash("sha256")
-    .update(statSync(file) ? readAll(file) : "")
-    .digest("hex");
-}
-
-import { readFileSync } from "node:fs";
 
 function readAll(file) {
   return readFileSync(file);
@@ -44,6 +48,7 @@ if (entries.length === 0) {
 const manifest = {
   generatedAt: new Date().toISOString(),
   version: "0.1.0",
+  inputs: { siteRef, siteSha },
   artifacts: entries.sort((a, b) => a.name.localeCompare(b.name)),
 };
 

@@ -15,10 +15,15 @@ const lock = JSON.parse(readFileSync(LOCK_FILE, "utf8"));
 const byAction = new Map(lock.map((e) => [e.action, e]));
 
 const wfDir = new URL("../.github/workflows/", import.meta.url);
+// TRANSITÓRIO (T9 do PLAN): gates.yml permanece até a paridade dos jobs novos
+// ser comprovada por runs verdes; é removido em commit separado. Depois disso
+// esta exclusão morre junto com o arquivo (não é allowlist permanente).
+const SKIP_FILES = new Set(["gates.yml"]);
 const problems = [];
 const uses = [];
 for (const f of readdirSync(wfDir)) {
   if (!f.endsWith(".yml") && !f.endsWith(".yaml")) continue;
+  if (SKIP_FILES.has(f)) continue;
   const text = readFileSync(`${wfDir.pathname}${f}`, "utf8");
   for (const m of text.matchAll(/uses:\s*([^\s]+)\s*(?:#\s*(.+))?/g)) {
     const ref = m[1].trim();

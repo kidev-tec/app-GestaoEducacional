@@ -1,0 +1,393 @@
+# D-1 (Req 21) — Lane de PR: jobs independentes com IDs estáveis (D-2) + gate agregador.
+# IDs de job = required checks (SPEC §5). RENOMEAR JOB = QUEBRAR REQUIRED CHECK = PROIBIDO.
+# Reutilizável (workflow_call) para o re-run do lane no ci-nightly.yml.
+name: ci-pr
+
+on:
+  pull_request:
+    branches: [main, staging, staging-local]
+  push:
+    branches: [main, staging, staging-local, "feat/**", "docs/**"]
+  workflow_call:
+
+# D-3 (Req 4) — permissões mínimas; job-level apenas o estritamente necessário.
+permissions: {}
+
+# D-6 (Req 7) — concorrência: cancela runs obsoletas da mesma ref.
+concurrency:
+  group: ci-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # D-2 — npm ci prova o lockfile (Req 8) + doctor (JSON)
+  setup-doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - name: npm ci (lockfile determinístico, SEM fallback — Req 8/9)
+        run: npm ci
+      - name: doctor (JSON)
+        run: npm run doctor
+      - name: result
+        run: node scripts/report-result.mjs setup-doctor
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-setup-doctor
+          path: results/setup-doctor.json
+          if-no-files-found: error
+
+  lint-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: biome ci (lint + format, D-9)
+        run: npx biome ci --error-on-warnings
+      - name: verify-action-pins (D-4 — actions por SHA conforme lock)
+        run: node scripts/verify-action-pins.mjs
+      - name: result
+        run: node scripts/report-result.mjs lint-format
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-lint-format
+          path: results/lint-format.json
+          if-no-files-found: error
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: typecheck (intacto — paridade gates.yml)
+        run: npm run typecheck
+      - name: result
+        run: node scripts/report-result.mjs typecheck
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-typecheck
+          path: results/typecheck.json
+          if-no-files-found: error
+
+  unit-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # D-6 (app)
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: unit + coverage (thresholds vitest 100x4 INTOCADOS)
+        run: npm test
+      - name: verify-coverage-reports (relatório ausente = FALHA — Req 14)
+        run: node scripts/verify-coverage-reports.mjs
+      - name: result
+        run: node scripts/report-result.mjs unit-coverage
+      - name: coverage report (if-no-files-found error — D-10)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: coverage-desktop-${{ github.event.pull_request.head.sha || github.sha }}
+          path: apps/desktop/coverage/coverage-summary.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-unit-coverage
+          path: results/unit-coverage.json
+          if-no-files-found: error
+
+  # D-8 (Req 10) — site irmão SEMPRE por SHA pinado; checkout de branch mutável = FALHA
+  site-pin-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: read pin (valida forma 40-hex + repo)
+        id: pin
+        run: |
+          SHA=$(jq -r .sha config/site-pin.json)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          test "$(printf '%s' "$SHA" | wc -c)" -eq 40
+          jq -e '.repo == "kidev-tec/site-GestaoEducacional"' config/site-pin.json > /dev/null
+      - name: checkout site @ pin SHA (imutável — Req 10)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+        with:
+          repository: kidev-tec/site-GestaoEducacional
+          ref: ${{ steps.pin.outputs.sha }}
+          path: site-pin-checkout
+      - name: rev-parse HEAD igual ao pin (ou FALHA)
+        run: |
+          ACTUAL=$(git -C site-pin-checkout rev-parse HEAD)
+          PIN=$(jq -r .sha config/site-pin.json)
+          test "$ACTUAL" = "$PIN" || { echo "PIN DIVERGENTE actual=$ACTUAL pin=$PIN"; exit 1; }
+          echo "site PINNED @ $PIN (verificado)"
+      - name: npm ci --ignore-scripts SEM fallback (Req 9)
+        run: npm --prefix site-pin-checkout ci --ignore-scripts
+      - name: result
+        run: node scripts/report-result.mjs site-pin-verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-site-pin-verify
+          path: results/site-pin-verify.json
+          if-no-files-found: error
+
+  desktop-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: read pin (valida 40-hex — conteúdo do próprio repo, não input externo)
+        id: pin
+        run: |
+          SHA=$(jq -r .sha config/site-pin.json)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          test "$(printf '%s' "$SHA" | wc -c)" -eq 40
+      # D-8 — web-dist do site PINADO (build:web usa caminho relativo ../../../site)
+      - name: checkout site @ pin SHA
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+        with:
+          repository: kidev-tec/site-GestaoEducacional
+          ref: ${{ steps.pin.outputs.sha }}
+          path: ../site
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - name: npm ci app (Req 8)
+        run: npm ci
+      - name: npm ci site SEM fallback (Req 9)
+        run: npm --prefix ../site ci --ignore-scripts
+      - name: typecheck desktop
+        run: npm --prefix apps/desktop run typecheck
+      - name: build main
+        run: npm --prefix apps/desktop run build:main
+      - name: build web (site pinado)
+        run: npm --prefix apps/desktop run build:web
+      - name: result
+        run: node scripts/report-result.mjs desktop-build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-desktop-build
+          path: results/desktop-build.json
+          if-no-files-found: error
+
+  kit-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: validate_kit.py (governança)
+        run: python3 scripts/validate_kit.py
+      - name: result
+        run: node scripts/report-result.mjs kit-validate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-kit-validate
+          path: results/kit-validate.json
+          if-no-files-found: error
+
+  # D-5 (Req 6) — todos os commits do PR assinados (verification.verified)
+  gpg-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+        with:
+          fetch-depth: 0
+      - name: verify signatures (PR completo; push valida head, best-effort documentado)
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            PR_NUMBER=$(jq -r .number "$GITHUB_EVENT_PATH")
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --paginate \
+              | jq -r '.[] | "\(.sha) \(.verification.verified)"' > /tmp/commits.txt
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" \
+              | jq -r '"\(.sha) \(.commit.verification.verified)"' > /tmp/commits.txt
+          fi
+          cat /tmp/commits.txt
+          UNSIGNED=$(awk '$2 != "true" {print $1}' /tmp/commits.txt)
+          if [ -n "$UNSIGNED" ]; then
+            echo "FALHOU commits sem assinatura valida (D-5)"
+            echo "$UNSIGNED"
+            exit 1
+          fi
+          echo "PASS todos os commits assinados"
+      - name: result
+        run: node scripts/report-result.mjs gpg-verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-gpg-verify
+          path: results/gpg-verify.json
+          if-no-files-found: error
+
+  # D-12 (Req 16) — secret scanning
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3 (e0c47f4)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: result
+        run: node scripts/report-result.mjs secret-scan
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-secret-scan
+          path: results/secret-scan.json
+          if-no-files-found: error
+
+  # D-12 (Req 16) — SAST CodeQL js-ts
+  sast-codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25 # D-6
+    permissions:
+      contents: read
+      security-events: write # upload SARIF (unico write permitido — D-3)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: github/codeql-action/init@d6bbdef45e766d081b84a2def353b0055f728d3e # v3.29.3 (d6bbdef)
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@d6bbdef45e766d081b84a2def353b0055f728d3e # v3.29.3 (d6bbdef)
+      - name: result
+        run: node scripts/report-result.mjs sast-codeql
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-sast-codeql
+          path: results/sast-codeql.json
+          if-no-files-found: error
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: npm audit omit dev level high (D-12)
+        run: npm audit --omit=dev --audit-level=high
+      - name: result
+        run: node scripts/report-result.mjs dependency-audit
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-dependency-audit
+          path: results/dependency-audit.json
+          if-no-files-found: error
+
+  # D-13 (Req 17) — SBOM + licenças
+  sbom-licenses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: CycloneDX SBOM
+        run: ./node_modules/.bin/cyclonedx-npm --output-file sbom.cdx.json
+      - name: license-checker
+        run: ./node_modules/.bin/license-checker --json --out licenses.json
+      - name: verify-licenses (allowlist — D-13)
+        run: node scripts/verify-licenses.mjs
+      - name: result
+        run: node scripts/report-result.mjs sbom-licenses
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: sbom-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            sbom.cdx.json
+            licenses.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-sbom-licenses
+          path: results/sbom-licenses.json
+          if-no-files-found: error
+
+  # D-2/D-14 (Req 3) — gate agregador obrigatório
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    needs:
+      - setup-doctor
+      - lint-format
+      - typecheck
+      - unit-coverage
+      - site-pin-verify
+      - desktop-build
+      - kit-validate
+      - gpg-verify
+      - secret-scan
+      - sast-codeql
+      - dependency-audit
+      - sbom-licenses
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: download results
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (d3f86a1)
+        with:
+          pattern: result-*
+          path: results
+      - name: gate-aggregate (result ausente ou falhou = FALHA — Req 14)
+        run: node scripts/gate-aggregate.mjs pr
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: gate-results-${{ github.event.pull_request.head.sha || github.sha }}
+          path: results/
+          if-no-files-found: error

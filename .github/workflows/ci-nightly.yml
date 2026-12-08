@@ -1,0 +1,74 @@
+# D-1 (Req 21) — Lane nightly (pesada): mutation testing (break 95) + audit full
+# de TODAS as deps + re-run do lane PR (via workflow_call reutilizável).
+name: ci-nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # UTC
+  workflow_dispatch:
+
+permissions: {} # D-3
+
+concurrency:
+  group: ci-nightly
+  cancel-in-progress: false # D-6
+
+jobs:
+  # D-1 — re-run do lane PR completo
+  pr-lane-rerun:
+    uses: ./.github/workflows/ci-pr.yml
+    permissions: {} # herda permissões mínimas; jobs internos declaram as suas
+
+  # D-11 (Req 15) — mutation testing, critérios existentes, break 95 SEMPRE
+  mutation-score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: stryker (break 95 — enforcement ativo desde a 1ª run, D-11)
+        working-directory: apps/desktop
+        run: npx stryker run
+      - name: result (score no reports/mutation/mutation.json)
+        run: node scripts/report-result.mjs mutation-score
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: mutation-report-${{ github.sha }}
+          path: apps/desktop/reports/mutation/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-mutation-score
+          path: results/mutation-score.json
+          if-no-files-found: error
+
+  # D-1 — audit de TODAS as dependências (não só produção)
+  full-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: npm audit full (todas as deps, high)
+        run: npm audit --audit-level=high
+      - name: result
+        run: node scripts/report-result.mjs full-audit
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-full-audit
+          path: results/full-audit.json
+          if-no-files-found: error
