@@ -1,0 +1,28 @@
+name: Documentação
+description: Criar ou corrigir documentação.
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: o_que
+    attributes:
+      label: O que documentar
+    validations:
+      required: true
+  - type: input
+    id: onde
+    attributes:
+      label: Onde
+      description: Caminho do arquivo/pasta a criar ou alterar.
+    validations:
+      required: true
+  - type: textarea
+    id: por_que
+    attributes:
+      label: Por quê
+    validations:
+      required: true
+  - type: input
+    id: refs
+    attributes:
+      label: Referências
+      description: Card ID / Spec ID / ADR (quando existirem).
