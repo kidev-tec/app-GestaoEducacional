@@ -10,7 +10,7 @@ Interface de fundação: `npm run setup`, `npm run doctor`, `npm run verify` (Py
 
 Comandos identificados nos manifests: `npm ci`; `npm test`; `npm --prefix apps/desktop run typecheck`; `npm --prefix apps/desktop run build:main`; para build completo, checkout compatível do site em diretório irmão `site`, instalar suas dependências e executar `npm --prefix apps/desktop run build`. O CI atual usa site/main; pinagem de versão é pendente.
 
-Use dados sintéticos e ambiente autorizado. Consulte a configuração real, o workflow `.github/workflows/gates.yml` e os resultados do CI do commit antes de declarar PASS. Não existe comprovação de onboarding limpo neste documento.
+Use dados sintéticos e ambiente autorizado. Consulte a configuração real, os workflows `.github/workflows/ci-pr.yml`, `ci-nightly.yml`, `ci-release.yml` (jobs com IDs estáveis em `config/ci-jobs.json`) e os resultados do CI do commit antes de declarar PASS. O site é consumido via pin SHA (`config/site-pin.json`, job `site-pin-verify`) — nunca branch mutável. Não existe comprovação de onboarding limpo neste documento.
 
 Referência visual DRAFT: [Figma — Developer handoff](https://www.figma.com/design/0cdOykyAtBsSdtayWGt9cF?node-id=11-299). Proposta de governança [Three Contracts Standard — PR #1](https://github.com/kidev-tec/api-GestaoEducacional/pull/1), não aprovada automaticamente.
 
