@@ -9,7 +9,9 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const lane = process.argv[2] || "pr";
-const jobs = JSON.parse(readFileSync(new URL("../config/ci-jobs.json", import.meta.url), "utf8"))[lane];
+const rawJobs = JSON.parse(readFileSync(new URL("../config/ci-jobs.json", import.meta.url), "utf8"))[lane];
+// o próprio job agregador não pode exigir result de si mesmo (não existe antes de rodar)
+const jobs = rawJobs.filter((j) => j !== "quality-gate");
 if (!Array.isArray(jobs) || jobs.length === 0) {
   console.error(`FALHOU: lane '${lane}' sem jobs em config/ci-jobs.json`);
   process.exit(1);
