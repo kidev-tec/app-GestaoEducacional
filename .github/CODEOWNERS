@@ -1,0 +1,3 @@
+# CODEOWNERS
+# Enforcement (review exigido por código) só é ativado junto com branch protection (BG-02, aplicação por humano).
+* @kidev-tec @rafaumeu
