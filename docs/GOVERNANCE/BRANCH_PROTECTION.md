@@ -36,26 +36,41 @@ Aplicar via `gh api -X POST /repos/kidev-tec/app-GestaoEducacional/rulesets`.
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["refs/heads/main", "refs/heads/staging"], "exclude": [] } },
   "rules": [
-    { "type": "required_status_checks",
-      "parameters": { "required_status_checks": [
-        { "context": "setup-doctor" }, { "context": "lint-format" },
-        { "context": "typecheck" }, { "context": "unit-coverage" },
-        { "context": "site-pin-verify" }, { "context": "desktop-build" },
-        { "context": "kit-validate" }, { "context": "gpg-verify" },
-        { "context": "secret-scan" }, { "context": "sast-codeql" },
-        { "context": "dependency-audit" }, { "context": "sbom-licenses" },
-        { "context": "quality-gate" }
-      ], "strict_required_status_checks_policy": true } },
-    { "type": "pull_request",
-      "parameters": { "required_approving_review_count": 1,
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          { "context": "setup-doctor" },
+          { "context": "lint-format" },
+          { "context": "typecheck" },
+          { "context": "unit-coverage" },
+          { "context": "site-pin-verify" },
+          { "context": "desktop-build" },
+          { "context": "kit-validate" },
+          { "context": "gpg-verify" },
+          { "context": "secret-scan" },
+          { "context": "sast-codeql" },
+          { "context": "dependency-audit" },
+          { "context": "sbom-licenses" },
+          { "context": "quality-gate" }
+        ],
+        "strict_required_status_checks_policy": true
+      }
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
         "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": true } },
+        "required_review_thread_resolution": true
+      }
+    },
     { "type": "non_fast_forward" },
     { "type": "deletion" }
   ],
-  "bypass_actors": [ { "actor_id": "<id-da-conta-kidev-tec>", "actor_type": "user", "bypass_mode": "always" } ]
+  "bypass_actors": [{ "actor_id": "<id-da-conta-kidev-tec>", "actor_type": "user", "bypass_mode": "always" }]
 }
 ```
 

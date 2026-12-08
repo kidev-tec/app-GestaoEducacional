@@ -12,8 +12,8 @@ de governança, item SC-02).
 
 ## Versões suportadas
 
-| Versão | Suporte |
-|---|---|
+| Versão    | Suporte                         |
+| --------- | ------------------------------- |
 | tags v0.x | cobertura na fase de foundation |
 
 ## Escopo e baseline
