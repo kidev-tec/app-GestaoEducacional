@@ -1,5 +1,26 @@
 {
-  "schemaVersion": 1,
-  "doc": "D-13 — allowlist de licenças. Ajuste = commit explícito com justificativa. UNKNOWN ou fora da lista = FALHA.",
-  "allow": ["MIT", "Apache-2.0", "ISC", "0BSD", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "Unlicense"]
+  "schemaVersion": 2,
+  "doc": "D-13 — allowlist de licenças. Ajuste = commit explícito com justificativa. UNKNOWN ou fora da lista = FALHA. Expressões SPDX (OR/AND/parênteses) são avaliadas: todas as alternativas/operandos devem estar na allowlist.",
+  "allow": [
+    "MIT",
+    "Apache-2.0",
+    "ISC",
+    "0BSD",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "Unlicense",
+    "Python-2.0",
+    "BlueOak-1.0.0",
+    "CC-BY-3.0",
+    "CC-BY-4.0",
+    "WTFPL"
+  ],
+  "addedV2": {
+    "commit": "fix(foundation): T7 sbom-licenses — expressões SPDX + allowlist justificada",
+    "justification": "Licenças permissivas equivalentes/MIT-like reveladas pela 1ª run real do job sbom-licenses (run 47972757104): Python-2.0 (PSF, permissiva, argparse), BlueOak-1.0.0 (permissiva estilo MIT — tar/minimatch/lru-cache da toolchain npm/electron-builder), CC-BY-3.0/4.0 (dados, não código — spdx-*/caniuse-lite), WTFPL (permissiva, deps do electron-builder). Nenhuma copyleft (GPL/AGPL/LGPL) foi adicionada."
+  },
+  "packageExceptions": {
+    "erp-desktop@0.1.0": "UNLICENSED — o próprio app (pacote privado do monorepo), não é dependência de terceiros."
+  }
 }

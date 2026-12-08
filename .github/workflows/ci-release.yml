@@ -48,7 +48,11 @@ jobs:
         with:
           repository: kidev-tec/site-GestaoEducacional
           ref: ${{ steps.site.outputs.sha }}
-          path: ../site
+          path: site-sibling-checkout
+      - name: symlink sibling ../site (layout exigido pelo build:web)
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/../site"
+          ln -s "$GITHUB_WORKSPACE/site-sibling-checkout" "$GITHUB_WORKSPACE/../site"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
         with:
           node-version: "22"

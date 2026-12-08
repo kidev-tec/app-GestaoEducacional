@@ -173,13 +173,18 @@ jobs:
           SHA=$(jq -r .sha config/site-pin.json)
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           test "$(printf '%s' "$SHA" | wc -c)" -eq 40
-      # D-8 — web-dist do site PINADO (build:web usa caminho relativo ../../../site)
+      # D-8 — web-dist do site PINADO (build:web usa caminho relativo ../../../site).
+      # checkout não aceita path fora do workspace → checkout interno + symlink no sibling.
       - name: checkout site @ pin SHA
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
         with:
           repository: kidev-tec/site-GestaoEducacional
           ref: ${{ steps.pin.outputs.sha }}
-          path: ../site
+          path: site-sibling-checkout
+      - name: symlink sibling ../site (layout exigido pelo build:web)
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/../site"
+          ln -s "$GITHUB_WORKSPACE/site-sibling-checkout" "$GITHUB_WORKSPACE/../site"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
         with:
           node-version: "22"
@@ -237,10 +242,10 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             PR_NUMBER=$(jq -r .number "$GITHUB_EVENT_PATH")
             gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --paginate \
-              | jq -r '.[] | "\(.sha) \(.verification.verified)"' > /tmp/commits.txt
+              | jq -r '.[] | "\(.sha) \(.commit.verification.verified // false)"' > /tmp/commits.txt
           else
             gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" \
-              | jq -r '"\(.sha) \(.commit.verification.verified)"' > /tmp/commits.txt
+              | jq -r '"\(.sha) \(.commit.verification.verified // false)"' > /tmp/commits.txt
           fi
           cat /tmp/commits.txt
           UNSIGNED=$(awk '$2 != "true" {print $1}' /tmp/commits.txt)
