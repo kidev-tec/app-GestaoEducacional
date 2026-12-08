@@ -1,7 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/api/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "vitest": { "enabled": true },
   "mutate": ["src/lib.ts"],
   "coverageAnalysis": "perTest",
   "mutationScore": { "break": 95, "high": 95, "low": 90 },

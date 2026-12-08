@@ -12,8 +12,8 @@ describe("preload (superfície mínima — gate de segurança)", () => {
   const src = readFileSync(path.join(__dirname, "..", "src", "preload.ts"), "utf-8");
 
   it("usa contextBridge e nada mais do Electron", () => {
-    expect(src).toContain("from 'electron'");
-    expect(src).toMatch(/contextBridge\.exposeInMainWorld\('erpDesktop'/);
+    expect(src).toMatch(/from ["']electron["']/);
+    expect(src).toMatch(/contextBridge\.exposeInMainWorld\(["']erpDesktop["']/);
   });
 
   it("NÃO importa ipcRenderer, fs, child_process nem expõe process cru", () => {
