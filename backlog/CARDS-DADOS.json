@@ -886,11 +886,7 @@
     "Status": "Backlog",
     "Dependências": "E04-02",
     "Objetivo": "Mapear rbac+atributos por tenant e unidade, entregando resultado verificável para plataforma.",
-    "Checklist": [
-      "Mapear rbac+atributos por tenant e unidade",
-      "Evitar poder excessivo",
-      "Formalizar sod financeira"
-    ],
+    "Checklist": ["Mapear rbac+atributos por tenant e unidade", "Evitar poder excessivo", "Formalizar sod financeira"],
     "Critério de aceite": "Cada operação protegida por policy no backend e matriz de papéis revisada.",
     "Benchmark": "OWASP ASVS / ANPD",
     "Evidência": "evidencias/E04-03.md",
@@ -932,11 +928,7 @@
     "Status": "Backlog",
     "Dependências": "E03-06,E04-03",
     "Objetivo": "Registrar quem/quando/o quê/de-para em eventos críticos, entregando resultado verificável para plataforma.",
-    "Checklist": [
-      "Registrar quem/quando/o quê/de-para em eventos críticos",
-      "Mascarar pii",
-      "Prever retenção e busca"
-    ],
+    "Checklist": ["Registrar quem/quando/o quê/de-para em eventos críticos", "Mascarar pii", "Prever retenção e busca"],
     "Critério de aceite": "Matrícula, preço, desconto, boleto e permissão rastreáveis sem armazenar senha/token.",
     "Benchmark": "OWASP ASVS / ANPD",
     "Evidência": "evidencias/E04-05.md",
@@ -1070,11 +1062,7 @@
     "Status": "Backlog",
     "Dependências": "E03-04",
     "Objetivo": "Definir rede, campus, unidade e permissões, entregando resultado verificável para secretaria.",
-    "Checklist": [
-      "Definir rede, campus, unidade e permissões",
-      "Campos por segmento",
-      "Importação inicial"
-    ],
+    "Checklist": ["Definir rede, campus, unidade e permissões", "Campos por segmento", "Importação inicial"],
     "Critério de aceite": "Cadastro hierárquico testado com duas unidades isoladas.",
     "Benchmark": "ERP educacional / qualidade de dados",
     "Evidência": "evidencias/E05-02.md",
@@ -1186,11 +1174,7 @@
     "Status": "Backlog",
     "Dependências": "E05-01,E04-05",
     "Objetivo": "Normalizar, detectar homônimos e duplicidades, entregando resultado verificável para secretaria.",
-    "Checklist": [
-      "Normalizar, detectar homônimos e duplicidades",
-      "Permitir merge auditado",
-      "Documentar prevenção"
-    ],
+    "Checklist": ["Normalizar, detectar homônimos e duplicidades", "Permitir merge auditado", "Documentar prevenção"],
     "Critério de aceite": "Merge preserva vínculos e possui trilha de reversão ou correção controlada.",
     "Benchmark": "ERP educacional / qualidade de dados",
     "Evidência": "evidencias/E05-07.md",
@@ -1256,11 +1240,7 @@
     "Status": "Backlog",
     "Dependências": "E06-02,E03-07",
     "Objetivo": "Distribuir por unidade/equipe e round-robin, entregando resultado verificável para crm.",
-    "Checklist": [
-      "Distribuir por unidade/equipe e round-robin",
-      "Definir sla de contato",
-      "Registrar atividades"
-    ],
+    "Checklist": ["Distribuir por unidade/equipe e round-robin", "Definir sla de contato", "Registrar atividades"],
     "Critério de aceite": "Atribuição previsível e auditável, sem perda no reprocessamento.",
     "Benchmark": "Dynamics 365 / processos",
     "Evidência": "evidencias/E06-03.md",
@@ -1279,11 +1259,7 @@
     "Status": "Backlog",
     "Dependências": "E06-02,E04-03",
     "Objetivo": "Gerir curso, duração, preço, descontos, vigência, entregando resultado verificável para crm.",
-    "Checklist": [
-      "Gerir curso, duração, preço, descontos, vigência",
-      "Exigir aprovação por alçada",
-      "Simular total"
-    ],
+    "Checklist": ["Gerir curso, duração, preço, descontos, vigência", "Exigir aprovação por alçada", "Simular total"],
     "Critério de aceite": "Alteração de preço não muda proposta assinada e desconto acima do limite bloqueia.",
     "Benchmark": "Dynamics 365 / processos",
     "Evidência": "evidencias/E06-04.md",
@@ -1348,11 +1324,7 @@
     "Status": "Backlog",
     "Dependências": "E06-02,E11-01",
     "Objetivo": "Instrumentar origem e etapa, entregando resultado verificável para crm.",
-    "Checklist": [
-      "Instrumentar origem e etapa",
-      "Documentar atribuição e taxa de conversão",
-      "Segmentar por unidade"
-    ],
+    "Checklist": ["Instrumentar origem e etapa", "Documentar atribuição e taxa de conversão", "Segmentar por unidade"],
     "Critério de aceite": "Dashboard confere com amostra auditada de negócios e matrículas.",
     "Benchmark": "Dynamics 365 / processos",
     "Evidência": "evidencias/E06-07.md",
@@ -1463,11 +1435,7 @@
     "Status": "Backlog",
     "Dependências": "E07-03,E12-05",
     "Objetivo": "Escolher psp, entregando resultado verificável para financeiro.",
-    "Checklist": [
-      "Escolher psp",
-      "Homologar cobrança, pagamento, expiração e webhook assinado",
-      "Usar idempotência"
-    ],
+    "Checklist": ["Escolher psp", "Homologar cobrança, pagamento, expiração e webhook assinado", "Usar idempotência"],
     "Critério de aceite": "Pagamento duplica notificação sem duplicar baixa, com teste em sandbox.",
     "Benchmark": "Oracle / integridade financeira",
     "Evidência": "evidencias/E07-04.md",
@@ -1579,11 +1547,7 @@
     "Status": "Backlog",
     "Dependências": "E07-03,E07-08,E11-01",
     "Objetivo": "Calcular aging por data, unidade e turma, entregando resultado verificável para financeiro.",
-    "Checklist": [
-      "Calcular aging por data, unidade e turma",
-      "Excluir anulações",
-      "Reconciliar com contas a receber"
-    ],
+    "Checklist": ["Calcular aging por data, unidade e turma", "Excluir anulações", "Reconciliar com contas a receber"],
     "Critério de aceite": "KPIs batem com relatório de títulos e amostra validada.",
     "Benchmark": "Oracle / integridade financeira",
     "Evidência": "evidencias/E07-09.md",
@@ -1648,11 +1612,7 @@
     "Status": "Backlog",
     "Dependências": "E08-01,E03-12",
     "Objetivo": "Modelar recorrências, feriados, remarcações e salas, entregando resultado verificável para acadêmico.",
-    "Checklist": [
-      "Modelar recorrências, feriados, remarcações e salas",
-      "Detectar conflitos",
-      "Notificar mudanças"
-    ],
+    "Checklist": ["Modelar recorrências, feriados, remarcações e salas", "Detectar conflitos", "Notificar mudanças"],
     "Critério de aceite": "Testes cobrem horário de verão/fuso, conflito e cancelamento.",
     "Benchmark": "ERP educacional / UX",
     "Evidência": "evidencias/E08-02.md",
@@ -1741,11 +1701,7 @@
     "Status": "Backlog",
     "Dependências": "E08-02,E03-10",
     "Objetivo": "Registrar conteúdo ministrado, materiais e tarefas, entregando resultado verificável para acadêmico.",
-    "Checklist": [
-      "Registrar conteúdo ministrado, materiais e tarefas",
-      "Restringir por papel",
-      "Vincular ao horário"
-    ],
+    "Checklist": ["Registrar conteúdo ministrado, materiais e tarefas", "Restringir por papel", "Vincular ao horário"],
     "Critério de aceite": "Histórico por aula consulta registros e anexos com permissão.",
     "Benchmark": "ERP educacional / UX",
     "Evidência": "evidencias/E08-06.md",
@@ -1764,11 +1720,7 @@
     "Status": "Backlog",
     "Dependências": "E08-05,E05-06",
     "Objetivo": "Criar templates e emissão com código verificador, entregando resultado verificável para acadêmico.",
-    "Checklist": [
-      "Criar templates e emissão com código verificador",
-      "Regras de conclusão",
-      "Revogação auditável"
-    ],
+    "Checklist": ["Criar templates e emissão com código verificador", "Regras de conclusão", "Revogação auditável"],
     "Critério de aceite": "Certificado só emite com elegibilidade válida e validação pública sem expor PII.",
     "Benchmark": "ERP educacional / UX",
     "Evidência": "evidencias/E08-07.md",
@@ -2133,11 +2085,7 @@
     "Status": "Backlog",
     "Dependências": "E11-02,E02-05",
     "Objetivo": "Dar contexto, tendência e próxima ação, entregando resultado verificável para inteligência.",
-    "Checklist": [
-      "Dar contexto, tendência e próxima ação",
-      "Exportações seguras",
-      "Tratamento de dados ausentes"
-    ],
+    "Checklist": ["Dar contexto, tendência e próxima ação", "Exportações seguras", "Tratamento de dados ausentes"],
     "Critério de aceite": "Direção, comercial e financeiro validam decisões em dados piloto.",
     "Benchmark": "BI governado / IA assistida",
     "Evidência": "evidencias/E11-03.md",
@@ -2179,11 +2127,7 @@
     "Status": "Backlog",
     "Dependências": "E03-06,E04-04",
     "Objetivo": "Definir gatilhos/eventos, condições e ações permitidas, entregando resultado verificável para inteligência.",
-    "Checklist": [
-      "Definir gatilhos/eventos, condições e ações permitidas",
-      "Dry-run e versionamento",
-      "Evitar loops"
-    ],
+    "Checklist": ["Definir gatilhos/eventos, condições e ações permitidas", "Dry-run e versionamento", "Evitar loops"],
     "Critério de aceite": "Execução auditável e idempotente; usuários só automatizam ações autorizadas.",
     "Benchmark": "BI governado / IA assistida",
     "Evidência": "evidencias/E11-05.md",
@@ -2271,12 +2215,7 @@
     "Status": "Backlog",
     "Dependências": "E05-01,E03-10",
     "Objetivo": "Upload autorizado, entregando resultado verificável para integrações.",
-    "Checklist": [
-      "Upload autorizado",
-      "Mapeamento de colunas",
-      "Validação e dry-run",
-      "Relatório de erros por linha"
-    ],
+    "Checklist": ["Upload autorizado", "Mapeamento de colunas", "Validação e dry-run", "Relatório de erros por linha"],
     "Critério de aceite": "Importação idempotente com amostra de 1k linhas e dados inválidos.",
     "Benchmark": "APIs enterprise / reversibilidade",
     "Evidência": "evidencias/E12-02.md",
@@ -2341,11 +2280,7 @@
     "Status": "Backlog",
     "Dependências": "E03-06,E03-08",
     "Objetivo": "Validar assinatura, timestamp, retries, dlq e ids, entregando resultado verificável para integrações.",
-    "Checklist": [
-      "Validar assinatura, timestamp, retries, dlq e ids",
-      "Catalogar rate limits",
-      "Monitorar integração"
-    ],
+    "Checklist": ["Validar assinatura, timestamp, retries, dlq e ids", "Catalogar rate limits", "Monitorar integração"],
     "Critério de aceite": "Testes de replay e reordenação preservam consistência.",
     "Benchmark": "APIs enterprise / reversibilidade",
     "Evidência": "evidencias/E12-05.md",
@@ -2387,11 +2322,7 @@
     "Status": "Backlog",
     "Dependências": "E04-08,E12-02",
     "Objetivo": "Exportar dados e anexos em formatos abertos, entregando resultado verificável para integrações.",
-    "Checklist": [
-      "Exportar dados e anexos em formatos abertos",
-      "Documentar esquema",
-      "Verificar autorização e lgpd"
-    ],
+    "Checklist": ["Exportar dados e anexos em formatos abertos", "Documentar esquema", "Verificar autorização e lgpd"],
     "Critério de aceite": "Cliente autorizado exporta e verifica amostra sem dependência comercial do fornecedor.",
     "Benchmark": "APIs enterprise / reversibilidade",
     "Evidência": "evidencias/E12-07.md",
@@ -2503,11 +2434,7 @@
     "Status": "Backlog",
     "Dependências": "E13-01",
     "Objetivo": "Modelar mensal/anual, piloto e franquia, entregando resultado verificável para comercialização.",
-    "Checklist": [
-      "Modelar mensal/anual, piloto e franquia",
-      "Atribuir limites claros",
-      "Versionar tabela comercial"
-    ],
+    "Checklist": ["Modelar mensal/anual, piloto e franquia", "Atribuir limites claros", "Versionar tabela comercial"],
     "Critério de aceite": "Simulador calcula valor por unidade/assento sem regras escondidas.",
     "Benchmark": "SaaS enterprise / entitlements",
     "Evidência": "evidencias/E13-03.md",

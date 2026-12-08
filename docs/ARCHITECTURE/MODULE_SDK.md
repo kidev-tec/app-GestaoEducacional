@@ -4,16 +4,16 @@
 
 ```ts
 export type ModuleManifest = {
-  key: string;               // edu.enrollment, core.crm, etc.
-  version: string;           // semver
-  category: 'core' | 'vertical' | 'addon';
+  key: string; // edu.enrollment, core.crm, etc.
+  version: string; // semver
+  category: "core" | "vertical" | "addon";
   dependsOn: string[];
-  capabilities: string[];    // edu.enrollments.read / .write
+  capabilities: string[]; // edu.enrollments.read / .write
   permissions: string[];
-  uiRoutes?: string[];       // declarativo; UI não autoriza
-  dataClassification: ('public'|'internal'|'personal'|'sensitive')[];
-  migrationPlan: 'expand-contract';
-}
+  uiRoutes?: string[]; // declarativo; UI não autoriza
+  dataClassification: ("public" | "internal" | "personal" | "sensitive")[];
+  migrationPlan: "expand-contract";
+};
 ```
 
 ## Ciclo de vida

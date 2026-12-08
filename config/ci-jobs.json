@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "repo": "kidev-tec/app-GestaoEducacional",
+  "doc": "Fonte da verdade dos jobs CI (SPEC D-2/§5). Renomear job = quebrar required check = proibido.",
+  "pr": [
+    "setup-doctor",
+    "lint-format",
+    "typecheck",
+    "unit-coverage",
+    "site-pin-verify",
+    "desktop-build",
+    "kit-validate",
+    "gpg-verify",
+    "secret-scan",
+    "sast-codeql",
+    "dependency-audit",
+    "sbom-licenses",
+    "quality-gate"
+  ],
+  "nightly": ["mutation-score", "full-audit"],
+  "release": ["release-manifest", "release-verify", "release-gate"],
+  "notImplemented": {
+    "design-tokens-storybook-visual-a11y": "Critérios de ativação em SPEC D-17 (DES-DEC-01, Storybook, baseline visual, axe/WCAG 2.2 AA) — QG5",
+    "e2e-integrated": "Critérios de ativação em SPEC D-17 (infra Playwright, cenários P0, runs estáveis) — QG6",
+    "openapi-sdk-breaking": "n/a para o app (gate de contrato api+site)"
+  }
+}
