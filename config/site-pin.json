@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "repo": "kidev-tec/site-GestaoEducacional",
+  "ref": "staging",
+  "sha": "da81cd4422daaf3d740fedd3928e2a12da076c64",
+  "resolvedAt": "2026-12-07",
+  "doc": "D-8 — pin imutável do site irmão consumido pelo desktop-build (build:web relativo ../../../site). Atualizar o pin = commit explícito e revisável NESTE repo. Nunca consumir branch mutável (ref registrado apenas como documentação de origem; o checkout é SEMPRE por sha)."
+}

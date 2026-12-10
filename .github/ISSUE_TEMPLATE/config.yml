@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contribuição
+    url: https://github.com/kidev-tec/app-GestaoEducacional/blob/main/.github/CONTRIBUTING.md
+    about: Como contribuir — setup, fluxo de branch/PR e definição de pronto.
+  - name: Segurança
+    url: https://github.com/kidev-tec/app-GestaoEducacional/blob/main/.github/SECURITY.md
+    about: Reporte de vulnerabilidades — canal privado, nunca issues públicas.
+  - name: Suporte
+    url: https://github.com/kidev-tec/app-GestaoEducacional/blob/main/.github/SUPPORT.md
+    about: Dúvidas de uso e navegação pela documentação.

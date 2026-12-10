@@ -1,0 +1,51 @@
+[
+  {
+    "action": "actions/checkout",
+    "ref": "v4",
+    "sha": "11d5960a326750d5838078e36cf38b85af677262",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/actions/checkout/git/ref/tags/v4 (peel)"
+  },
+  {
+    "action": "actions/setup-node",
+    "ref": "v4",
+    "sha": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/actions/setup-node/git/ref/tags/v4 (peel)"
+  },
+  {
+    "action": "actions/upload-artifact",
+    "ref": "v4",
+    "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/actions/upload-artifact/git/ref/tags/v4 (peel)"
+  },
+  {
+    "action": "actions/download-artifact",
+    "ref": "v4",
+    "sha": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/actions/download-artifact/git/ref/tags/v4 (peel)"
+  },
+  {
+    "action": "gitleaks/gitleaks-action",
+    "ref": "v3",
+    "sha": "e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/gitleaks/gitleaks-action/git/ref/tags/v3 (lightweight tag → commit)"
+  },
+  {
+    "action": "github/codeql-action/init",
+    "ref": "v3.29.3",
+    "sha": "d6bbdef45e766d081b84a2def353b0055f728d3e",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/github/codeql-action/git/ref/tags/v3.29.3 (peel)"
+  },
+  {
+    "action": "github/codeql-action/analyze",
+    "ref": "v3.29.3",
+    "sha": "d6bbdef45e766d081b84a2def353b0055f728d3e",
+    "resolvedAt": "2026-12-07",
+    "via": "gh api repos/github/codeql-action/git/ref/tags/v3.29.3 (peel)"
+  }
+]

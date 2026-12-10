@@ -1,0 +1,14 @@
+# D-12 (Req 16) — gitleaks: secret scanning do repo.
+# allowlist EXPLÍCITA, apenas fixtures de teste com justificativa.
+title = "gitleaks config"
+
+[extend]
+# base oficial (regras default)
+useDefault = true
+
+[allowlist]
+description = "fixtures e arquivos de governança sem segredos reais"
+paths = [
+  '''evidencias/.*''',        # evidências de CI já públicas: contêm apenas SHAs/URLs
+  '''templates/.*''',        # templates de documentação, placeholders documentados
+]

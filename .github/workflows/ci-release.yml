@@ -1,0 +1,131 @@
+# D-1 (Req 21) — Lane release (tags v* / dispatch): verify + manifest + SBOM + GPG.
+# SEM deploy, SEM GitHub Release, SEM write (regra 5 da SPEC).
+name: ci-release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      site_ref:
+        description: "Ref de origem do site (documentação — checkout é por SHA)"
+        required: false
+        default: ""
+      site_sha:
+        description: "SHA 40-hex do site (vazio = usa config/site-pin.json)"
+        required: false
+        default: ""
+
+permissions: {} # D-3 — nenhum job com write
+
+concurrency:
+  group: ci-release-${{ github.ref }}
+  cancel-in-progress: false # D-6
+
+jobs:
+  # D-8 — builda o release candidate com o site PINADO (input sha > pin)
+  release-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # D-6
+    permissions:
+      contents: read
+    env:
+      # inputs via env (não interpolar em run:) — validados no step seguinte
+      INPUT_SITE_SHA: ${{ inputs.site_sha }}
+      INPUT_SITE_REF: ${{ inputs.site_ref }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: resolve site sha (input > pin; 40-hex obrigatório — D-8)
+        id: site
+        run: |
+          SHA=$(printf '%s' "$INPUT_SITE_SHA")
+          if [ -z "$SHA" ]; then SHA=$(jq -r .sha config/site-pin.json); fi
+          test "$(printf '%s' "$SHA" | wc -c)" -eq 40 || { echo "siteSha invalido: $SHA"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "release site @ $SHA"
+      - name: checkout site @ SHA imutável
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+        with:
+          repository: kidev-tec/site-GestaoEducacional
+          ref: ${{ steps.site.outputs.sha }}
+          path: site-sibling-checkout
+      - name: symlink sibling ../site (layout exigido pelo build:web)
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/../site"
+          ln -s "$GITHUB_WORKSPACE/site-sibling-checkout" "$GITHUB_WORKSPACE/../site"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (49933ea)
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: npm ci site SEM fallback (Req 9)
+        run: npm --prefix ../site ci --ignore-scripts
+      - name: build desktop (web pinado + main)
+        run: npm --prefix apps/desktop run build
+      - name: pacotes linux (electron-builder)
+        run: npm --prefix apps/desktop run dist:linux
+      - name: release-manifest (inputs registrados — D-8)
+        env:
+          RELEASE_SITE_SHA: ${{ steps.site.outputs.sha }}
+          RELEASE_SITE_REF: ${{ inputs.site_ref || 'pin' }}
+        run: node scripts/release-manifest.mjs
+      - name: result
+        run: node scripts/report-result.mjs release-manifest
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: release-artifacts-${{ github.sha }}
+          path: apps/desktop/release/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-release-manifest
+          path: results/release-manifest.json
+          if-no-files-found: error
+
+  # G8 (RF-026) — verificação offline do release: SHA-256, metadata deb, AppImage
+  release-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # D-6
+    permissions:
+      contents: read
+    needs: [release-manifest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: download release artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (d3f86a1)
+        with:
+          name: release-artifacts-${{ github.sha }}
+          path: apps/desktop/release/
+      - name: verify-release (SHA-256 + metadata)
+        run: node scripts/verify-release.mjs
+      - name: result
+        run: node scripts/report-result.mjs release-verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: result-release-verify
+          path: results/release-verify.json
+          if-no-files-found: error
+
+  # D-14 — gate agregador do release
+  release-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # D-6
+    permissions:
+      contents: read
+    needs: [release-manifest, release-verify]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (11d5960)
+      - name: download results
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (d3f86a1)
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: results
+      - name: gate-aggregate (lane release)
+        run: node scripts/gate-aggregate.mjs release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (ea165f8)
+        with:
+          name: gate-results-release-${{ github.sha }}
+          path: results/
+          if-no-files-found: error

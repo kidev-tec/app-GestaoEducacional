@@ -1,0 +1,20 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["**", "!**/{dist,coverage,release,node_modules,.stryker-tmp,reports}", "!**/*.d.ts"]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "linter": {
+    "enabled": true,
+    "rules": { "recommended": true },
+    "includes": ["**", "!**/{dist,coverage,release,node_modules,.stryker-tmp,reports}/**", "!**/*.d.ts"]
+  },
+  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+  "overrides": [
+    {
+      "includes": ["apps/web/src/api-client/client.ts", "apps/desktop/src/api-client/client.ts"],
+      "linter": { "rules": { "correctness": { "noUnusedVariables": "off", "noUnusedImports": "off" } } }
+    }
+  ]
+}
