@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "project": "KIDEV Gestão Educacional",
+  "repo": "kidev-tec/app-GestaoEducacional",
+  "status": "CANDIDATE",
+  "asOf": "2026-12-10",
+  "sourceOfTruth": "context/FOUNDATION-FREEZE.json (root) e PR #1",
+  "baseline": {
+    "pr": 1,
+    "branch": "docs/foundation-readiness",
+    "head": "5fc38cb2e6865fe7778beb13bef78d75ada96388",
+    "reconciliationBranch": "feat/f0-reconciliation"
+  },
+  "evidence": [
+    {
+      "id": "CI-PR-48438519850",
+      "status": "PASS",
+      "commit": "5fc38cb2e6865fe7778beb13bef78d75ada96388",
+      "url": "https://github.com/kidev-tec/app-GestaoEducacional/actions/runs/48438519850",
+      "scope": "ci-pr full lane (pull_request) on current PR #1 head post-reassinatura"
+    },
+    {
+      "id": "CI-PUSH-48438512355",
+      "status": "PASS",
+      "commit": "5fc38cb2e6865fe7778beb13bef78d75ada96388",
+      "url": "https://github.com/kidev-tec/app-GestaoEducacional/actions/runs/48438512355",
+      "scope": "ci-pr push lane on same head"
+    }
+  ],
+  "approval": {
+    "foundation": "BLOCKED",
+    "masterPrompt": "BLOCKED",
+    "production": "BLOCKED",
+    "rule": "Baseline candidate; freeze approval requires independent review (Ezequias pending on PR #1) and human merge/protection decision. Not a product or regulatory approval."
+  },
+  "foundationReadiness": {
+    "status": "CANDIDATE",
+    "review": "NOT_RUN",
+    "scope": "Structural baseline only, not product or regulatory approval"
+  }
+}
