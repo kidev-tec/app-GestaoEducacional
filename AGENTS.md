@@ -47,7 +47,7 @@ Conventional Commits (`feat(finance): ...`), PR pequeno, descrição em PT-BR, l
 
 ## Comandos de governança (já existentes)
 
-`python scripts/validate_kit.py`
+`python3 scripts/validate_kit.py`
 
 **Comandos confirmados nos manifests (Node 22):** `npm ci`; `npm test`; `npm --prefix apps/desktop run typecheck`; `npm --prefix apps/desktop run build:main`; para build completo, checkout compatível do site em diretório irmão `site`, instalar suas dependências e executar `npm --prefix apps/desktop run build`. O CI atual usa site/main; pinagem de versão é pendente. Registrar NOT RUN quando um comando não existir ou não for executado. Não declarar gates aprovados sem evidência.
 
