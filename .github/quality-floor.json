@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "schema": "kidev-gov2-quality-floor@1",
+  "workspaces": {
+    "apps/desktop": {
+      "t1_core": ["src/lib.ts"],
+      "t2_ratchet": {},
+      "t3_excluded": ["src/main.ts", "src/preload.ts"]
+    }
+  }
+}
